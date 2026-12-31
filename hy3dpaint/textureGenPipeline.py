@@ -34,6 +34,20 @@ from diffusers.utils import logging as diffusers_logging
 diffusers_logging.set_verbosity(50)
 
 
+def release_memory(step):
+    """Hand back what a step reserved but no longer uses, so that the steps' leftovers don't add up. The peaks are
+    since the caller last reset them, so the step where they stop growing is the one that needs the most."""
+    gib = 2**30
+    held = torch.cuda.memory_reserved() / gib
+    torch.cuda.empty_cache()
+    print(
+        f"memory after {step}: {held:.1f} GB held, {torch.cuda.memory_reserved() / gib:.1f} after release; "
+        f"peak so far {torch.cuda.max_memory_reserved() / gib:.1f} held, "
+        f"{torch.cuda.max_memory_allocated() / gib:.1f} in use",
+        flush=True,
+    )
+
+
 class Hunyuan3DPaintConfig:
     def __init__(self, max_num_view, resolution):
         self.device = "cuda"
@@ -132,6 +146,8 @@ class Hunyuan3DPaintPipeline:
         )
         position_maps = self.view_processor.render_position_multiview(selected_camera_elevs, selected_camera_azims)
 
+        release_memory("rendering the views")
+
         ##########  Style  ###########
         image_caption = "high quality"
         image_style = []
@@ -153,6 +169,8 @@ class Hunyuan3DPaintPipeline:
             resize_input=True,
             seed=seed,
         )
+        release_memory("painting")
+
         ###########  Enhance  ##########
         enhance_images = {}
         enhance_images["albedo"] = copy.deepcopy(multiviews_pbr["albedo"])
@@ -161,6 +179,8 @@ class Hunyuan3DPaintPipeline:
         for i in range(len(enhance_images["albedo"])):
             enhance_images["albedo"][i] = self.models["super_model"](enhance_images["albedo"][i])
             enhance_images["mr"][i] = self.models["super_model"](enhance_images["mr"][i])
+
+        release_memory("upscaling")
 
         ###########  Bake  ##########
         for i in range(len(enhance_images)):
@@ -176,6 +196,8 @@ class Hunyuan3DPaintPipeline:
             enhance_images["mr"], selected_camera_elevs, selected_camera_azims, selected_view_weights
         )
         mask_mr_np = (mask_mr.squeeze(-1).cpu().numpy() * 255).astype(np.uint8)
+
+        release_memory("baking")
 
         ##########  inpaint  ###########
         texture = self.view_processor.texture_inpaint(texture, mask_np)
