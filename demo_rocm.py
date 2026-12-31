@@ -1,9 +1,9 @@
 """
-Image -> textured (PBR) GLB with Hunyuan3D-2.1 on AMD GPUs, with the fast settings from ROCM.md.
+Image -> textured (PBR) GLB with Hunyuan3D-2.1 on AMD GPUs, with the fast settings from docs/amd.md.
 
   python demo_rocm.py image.png [out_dir] [--steps 30] [--views 6] [--resolution 512] [--no-texture] [--no-sage]
 
-Works without CUDA/C++ extensions or Blender (see ROCM.md); runs on NVIDIA and CPU-less setups the same way.
+Works without CUDA/C++ extensions or Blender (see docs/amd.md); runs on NVIDIA and CPU-less setups the same way.
 """
 
 import argparse

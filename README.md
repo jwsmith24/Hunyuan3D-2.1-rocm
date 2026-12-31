@@ -25,7 +25,7 @@ Install a ROCm build of PyTorch first (Linux: `pip install torch torchvision --i
 https://download.pytorch.org/whl/rocm7.0`; Windows: AMD's ROCm wheels), then:
 
 ```bash
-git clone -b rocm https://github.com/TwelveNights/Hunyuan3D-2.1-rocm.git && cd Hunyuan3D-2.1-rocm
+git clone -b rocm https://github.com/jwsmith24/Hunyuan3D-2.1-rocm.git && cd Hunyuan3D-2.1-rocm
 pip install diffusers transformers accelerate einops huggingface_hub opencv-python-headless trimesh omegaconf scikit-image pymeshlab xatlas pygltflib rembg onnxruntime timm torchdiffeq pytorch-lightning spandrel
 python demo_rocm.py assets/demo.png output     # -> output/demo_textured.glb
 ```
@@ -33,14 +33,24 @@ python demo_rocm.py assets/demo.png output     # -> output/demo_textured.glb
 `demo_rocm.py` uses the fast settings (FlashVDM, 30 steps, and SageAttention when installed: `pip install
 sageattention-rocm`); `--no-texture` for shape only. The first run of each stage is slow while MIOpen tunes convolutions; later runs are fast.
 
-**[ROCM.md](ROCM.md)**: what changed and how it was verified, measurements, Windows notes.
-Upstream's documentation: [README_upstream.md](README_upstream.md).
+**On a 16 GB card,** close other programs that use it before making textures. At the default settings it briefly fills the
+card: [why, and what to try](docs/texture-memory.md).
+
+## More
+
+| If you want to | Read |
+|---|---|
+| see what changed for AMD, how it was checked, speeds, Windows notes | [docs/amd.md](docs/amd.md) |
+| use an NVIDIA card, Docker or the web page, or cite the models | [docs/upstream.md](docs/upstream.md) |
+| train or fine-tune the models | [docs/training.md](docs/training.md) |
+| use the HTTP server that comes with it (it has problems) | [docs/api-server.md](docs/api-server.md) |
 
 ## Related
 
+- [TwelveNights/Hunyuan3D-2.1-rocm](https://github.com/TwelveNights/Hunyuan3D-2.1-rocm): the AMD port this is a fork of
 - [ComfyUI-3D-rocm](https://github.com/TwelveNights/ComfyUI-3D-rocm): TripoSG and Hunyuan3D-2.1 Paint as ComfyUI nodes on AMD
 - [TripoSG-rocm](https://github.com/TwelveNights/TripoSG-rocm): TripoSG image-to-3D on AMD
 - [nunchaku-rocm](https://github.com/TwelveNights/nunchaku-rocm): 4-bit FLUX, Qwen-Image, Z-Image and SDXL on AMD
 - [SageAttention-rocm](https://github.com/TwelveNights/SageAttention-rocm): 8-bit attention for AMD GPUs
 
-License: the Tencent Hunyuan 3D community license applies (it excludes the EU, the UK and South Korea).
+License: the [Tencent Hunyuan 3D community license](LICENSE) applies (it excludes the EU, the UK and South Korea).

@@ -37,19 +37,13 @@ search. SageAttention: `pip install sageattention-rocm` ([SageAttention-rocm](ht
 Radeon RX 7800 XT 16 GB, Windows 11 (ComfyUI's Windows portable Python: torch 2.9.1 + ROCm 7.2.1, triton-windows,
 SageAttention-rocm), same settings: shape 39.9 s (10.2 GiB peak), paint 96.2 s (12.9 GiB peak).
 
-## Install
+We measured the same kind of card later: painting peaked at 12.3 GB in use, but PyTorch held 17 GB while it upscaled. See [texture-memory.md](texture-memory.md).
 
-Install a ROCm build of PyTorch first, then (without replacing it):
+## Notes for unusual setups
 
-```
-pip install diffusers transformers accelerate einops huggingface_hub opencv-python-headless trimesh omegaconf scikit-image pymeshlab xatlas pygltflib rembg onnxruntime timm torchdiffeq pytorch-lightning spandrel
-```
-
-Download `RealESRGAN_x4plus.pth` to `hy3dpaint/ckpt/` and run `demo.py`. Embedded Pythons (ComfyUI portable)
-ignore the script's folder and `PYTHONPATH`; add the repo root and `hy3dshape` / `hy3dpaint` to `sys.path`
-(`demo_rocm.py` does). Real-ESRGAN runs through spandrel instead of realesrgan / basicsr (basicsr 1.4.2 does not
-build on Python 3.13+ and needs a torchvision shim); the output is bit-identical. If the Hugging Face cache is not writable,
-set `HF_MODULES_CACHE` (diffusers copies the paint pipeline's code there).
-
-License: the Tencent Hunyuan 3D community license applies to the models and code (it excludes the EU, the UK and
-South Korea).
+- **Embedded Pythons** (ComfyUI portable) ignore the script's folder and `PYTHONPATH`. Add the repo root, `hy3dshape` and
+  `hy3dpaint` to `sys.path`, as `demo_rocm.py` does.
+- **`demo.py`** needs `RealESRGAN_x4plus.pth` in `hy3dpaint/ckpt/`. `demo_rocm.py` downloads it for you.
+- **Real-ESRGAN** runs through spandrel, not realesrgan / basicsr: basicsr 1.4.2 does not build on Python 3.13+ and needs
+  a torchvision shim. The output is bit-identical.
+- **If the Hugging Face cache is not writable,** set `HF_MODULES_CACHE`. diffusers copies the paint pipeline's code there.
